@@ -196,4 +196,34 @@ def build_pathway_spec_from_dict(data: dict[str, object]) -> PathwaySpec:
 def infer_reactions_from_equation(
     equation: str, known_ids: set[str]
 ) -> list[ReactionEdge]:
-    raise NotImplementedError
+    if not equation or not equation.strip():
+        raise SpecError("equation 不能为空", hint="填 'A -> B' 或 'A + B -> C'")
+    steps = [s.strip() for s in equation.split("->")]
+    if len(steps) < 2:
+        raise SpecError(
+            f"equation 缺少 '->': '{equation}'",
+            hint="格式: 'A -> B' 或 'A + B -> C'",
+        )
+    edges: list[ReactionEdge] = []
+    for i in range(len(steps) - 1):
+        lhs_tokens = [t.strip() for t in steps[i].split("+") if t.strip()]
+        rhs_tokens = [t.strip() for t in steps[i + 1].split("+") if t.strip()]
+        if not lhs_tokens or not rhs_tokens:
+            raise SpecError(
+                f"equation 步骤 {i + 1} 缺少 token",
+                hint="检查 '->' 两端是否有空 token",
+            )
+        for tok in lhs_tokens + rhs_tokens:
+            if tok not in known_ids:
+                raise SpecError(
+                    f"equation 出现未知 molecule: '{tok}'",
+                    hint=f"在 spec.molecules 加 {{id: '{tok}', smiles: '...'}}",
+                )
+        edges.append(
+            ReactionEdge(
+                sources=lhs_tokens,
+                targets=[rhs_tokens[0]],
+                side_products=rhs_tokens[1:],
+            )
+        )
+    return edges

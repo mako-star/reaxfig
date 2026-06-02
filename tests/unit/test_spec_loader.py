@@ -6,7 +6,11 @@ import yaml
 
 from reaxfig.errors import SpecError
 from reaxfig.schema import PathwaySpec
-from reaxfig.spec_loader import load_spec, validate_spec
+from reaxfig.spec_loader import (
+    infer_reactions_from_equation,
+    load_spec,
+    validate_spec,
+)
 
 
 def _spec_dict(*, molecules=None):
@@ -140,3 +144,50 @@ def test_validate_spec_no_reactions_and_no_equation():
     })
     with pytest.raises(SpecError, match="至少一条 reaction"):
         validate_spec(spec)
+
+
+def test_infer_simple_chain():
+    edges = infer_reactions_from_equation("A -> B", {"A", "B"})
+    assert len(edges) == 1
+    assert edges[0].sources == ["A"]
+    assert edges[0].targets == ["B"]
+
+
+def test_infer_chain_with_side():
+    edges = infer_reactions_from_equation("A -> B + C", {"A", "B", "C"})
+    assert len(edges) == 1
+    assert edges[0].sources == ["A"]
+    assert edges[0].targets == ["B"]
+    assert edges[0].side_products == ["C"]
+
+
+def test_infer_two_step_chain():
+    edges = infer_reactions_from_equation("A -> B -> C", {"A", "B", "C"})
+    assert len(edges) == 2
+    assert edges[0].sources == ["A"]
+    assert edges[0].targets == ["B"]
+    assert edges[1].sources == ["B"]
+    assert edges[1].targets == ["C"]
+
+
+def test_infer_convergent():
+    edges = infer_reactions_from_equation("A + B -> C", {"A", "B", "C"})
+    assert len(edges) == 1
+    assert sorted(edges[0].sources) == ["A", "B"]
+    assert edges[0].targets == ["C"]
+
+
+def test_infer_unknown_token_raises():
+    with pytest.raises(SpecError, match="未知 molecule"):
+        infer_reactions_from_equation("A -> Z", {"A", "B"})
+
+
+def test_infer_via_from_dict_no_explicit_reactions():
+    spec = PathwaySpec.from_dict({
+        "title": "t",
+        "molecules": [{"id": "A", "smiles": "C"}, {"id": "B", "smiles": "CC"}],
+        "equation": "A -> B",
+    })
+    assert len(spec.reactions) == 1
+    assert spec.reactions[0].sources == ["A"]
+    assert spec.reactions[0].targets == ["B"]
