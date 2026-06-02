@@ -1,6 +1,6 @@
 import pytest
 
-from reaxfig.schema import Molecule
+from reaxfig.schema import Canvas, Molecule, ReactionEdge, Theme
 
 
 def test_molecule_minimal_id_only():
@@ -44,3 +44,54 @@ def test_molecule_display_label_falls_back():
 def test_molecule_role_optional():
     m = Molecule(id="X", role="catalyst")
     assert m.role == "catalyst"
+
+
+def test_reaction_edge_minimal():
+    e = ReactionEdge(sources=["A"], targets=["B"])
+    assert e.sources == ["A"]
+    assert e.targets == ["B"]
+    assert e.label is None
+    assert e.conditions is None
+    assert e.kind == "main"
+    assert e.side_products == []
+
+
+def test_reaction_edge_convergent():
+    e = ReactionEdge(sources=["A", "B"], targets=["C"], kind="main")
+    assert len(e.sources) == 2
+
+
+def test_reaction_edge_branch():
+    e = ReactionEdge(sources=["A"], targets=["B"], kind="branch", side_products=["X"])
+    assert e.kind == "branch"
+    assert e.side_products == ["X"]
+
+
+def test_reaction_edge_is_frozen():
+    e = ReactionEdge(sources=["A"], targets=["B"])
+    with pytest.raises(Exception) as exc_info:  # noqa: PT011
+        e.sources = ["Z"]  # type: ignore[misc]
+    assert "frozen" in str(exc_info.value).lower() or "cannot assign" in str(exc_info.value).lower()
+
+
+def test_canvas_defaults():
+    c = Canvas()
+    assert c.width == 1456
+    assert c.height == 1024
+    assert c.background == "#fbfbf9"
+    assert c.show_title is True
+
+
+def test_theme_defaults():
+    t = Theme()
+    assert t.name == "card"
+    assert t.molecule_width == 190
+    assert t.molecule_height == 145
+    assert t.max_branches == 3
+    assert len(t.palette) >= 3
+    assert t.palette[0].startswith("#")
+
+
+def test_theme_custom_palette():
+    t = Theme(palette=["#000000", "#ffffff"])
+    assert t.palette == ["#000000", "#ffffff"]
