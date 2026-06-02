@@ -57,7 +57,12 @@ class Theme:
     max_branches: int = 3
     palette: list[str] = field(
         default_factory=lambda: [
-            "#087b78", "#6652a1", "#9b6616", "#c4554a", "#4d8f8a", "#7a678f",
+            "#087b78",
+            "#6652a1",
+            "#9b6616",
+            "#c4554a",
+            "#4d8f8a",
+            "#7a678f",
         ]
     )
 
@@ -77,4 +82,5 @@ class PathwaySpec:
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> PathwaySpec:
         from reaxfig.spec_loader import build_pathway_spec_from_dict
+
         return build_pathway_spec_from_dict(data)

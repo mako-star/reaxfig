@@ -18,7 +18,9 @@ def _spec(branches, target):
     sources = [b[-1] for b in branches]
     reactions.append(ReactionEdge(sources=sources, targets=[target]))
     return PathwaySpec(
-        title="t", molecules=molecules, reactions=reactions,
+        title="t",
+        molecules=molecules,
+        reactions=reactions,
         layout="convergent",
     )
 
@@ -59,3 +61,49 @@ def test_convergent_too_many_branches_raises():
     spec = _spec([["A"], ["B"], ["D"], ["E"]], "C")
     with pytest.raises(LayoutError, match=r"分支数.*超过"):
         convergent_layout(spec)
+
+
+def test_convergent_no_convergent_edges_raises():
+    from reaxfig.schema import Molecule, PathwaySpec, ReactionEdge
+
+    spec = PathwaySpec(
+        title="t",
+        molecules={"A": Molecule(id="A", smiles="C"), "B": Molecule(id="B", smiles="C")},
+        reactions=[ReactionEdge(sources=["A"], targets=["B"])],
+        layout="convergent",
+    )
+    with pytest.raises(LayoutError, match="没有合流 reaction"):
+        convergent_layout(spec)
+
+
+def test_compute_layout_explicit_convergent_dispatches():
+    from reaxfig.layout import compute_layout
+
+    spec = _spec([["A"], ["B"]], "C")
+    res = compute_layout(spec)
+    ce = [e for e in res.edges if e.kind == "convergent"]
+    assert len(ce) == 2
+
+
+def test_convergent_branch_chain_extends_backwards():
+    from reaxfig.schema import Molecule, PathwaySpec, ReactionEdge
+
+    spec = PathwaySpec(
+        title="t",
+        molecules={
+            "P": Molecule(id="P", smiles="C"),
+            "A": Molecule(id="A", smiles="C"),
+            "B": Molecule(id="B", smiles="C"),
+            "C": Molecule(id="C", smiles="C"),
+        },
+        reactions=[
+            ReactionEdge(sources=["P"], targets=["A"]),
+            ReactionEdge(sources=["A"], targets=["B"]),
+            ReactionEdge(sources=["A", "B"], targets=["C"]),
+        ],
+        layout="convergent",
+    )
+    res = convergent_layout(spec)
+    nodes_by_id = {n.mol_id: n for n in res.nodes}
+    assert "P" in nodes_by_id
+    assert "C" in nodes_by_id

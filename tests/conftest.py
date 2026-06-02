@@ -1,4 +1,5 @@
 """Shared pytest fixtures for reaxfig tests."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,6 +25,7 @@ def tmp_png(tmp_path: Path) -> Path:
     """Return a path to a 1x1 transparent PNG for testing asset embedding."""
     # Smallest valid PNG: 67 bytes, 1x1 black pixel
     from PIL import Image
+
     img = Image.new("RGBA", (1, 1), (0, 0, 0, 255))
     p = tmp_path / "pixel.png"
     img.save(p)

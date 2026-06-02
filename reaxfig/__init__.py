@@ -20,7 +20,7 @@ from reaxfig.schema import (
 )
 from reaxfig.spec_loader import load_spec, validate_spec
 
-__version__ = "0.1.0+merge.dev0"   # must match pyproject.toml; PEP 440 local version label
+__version__ = "0.1.0+merge.dev0"  # must match pyproject.toml; PEP 440 local version label
 
 __all__ = [
     "Canvas",

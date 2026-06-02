@@ -53,7 +53,5 @@ def test_svg_snapshot(repo_root, snapshot, spec_rel, fake_png_b64):
     layout = compute_layout(spec)
     assets = dict.fromkeys(spec.molecules, fake_png_b64)
     svg = render_svg(spec, layout, assets)
-    normalized = re.sub(
-        r"data:image/png;base64,[A-Za-z0-9+/=]+", "data:PNG_BLOB", svg
-    )
+    normalized = re.sub(r"data:image/png;base64,[A-Za-z0-9+/=]+", "data:PNG_BLOB", svg)
     assert normalized == snapshot(name=spec_path.stem + ".svg")

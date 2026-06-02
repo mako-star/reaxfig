@@ -98,10 +98,7 @@ def linear_layout(spec: PathwaySpec) -> LayoutResult:
                 )
             )
             arrow_y = src_node.y + main_h / 2
-            d = (
-                f"M{src_node.x + src_node.width:.1f} {arrow_y:.1f} "
-                f"L{side_x:.1f} {arrow_y:.1f}"
-            )
+            d = f"M{src_node.x + src_node.width:.1f} {arrow_y:.1f} L{side_x:.1f} {arrow_y:.1f}"
             edges.append(
                 EdgePath(
                     from_id=src,

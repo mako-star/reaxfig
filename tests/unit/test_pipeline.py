@@ -15,8 +15,7 @@ def _spec_with_assets(tmp_path: Path, ids: list[str]) -> Path:
     spec = {
         "title": "T",
         "molecules": [
-            {"id": i, "asset_path": str(tmp_path / f"{i}.png"), "formula": i}
-            for i in ids
+            {"id": i, "asset_path": str(tmp_path / f"{i}.png"), "formula": i} for i in ids
         ],
         "reactions": [{"from": [ids[0]], "to": [ids[1]]}],
         "main_chain": list(ids),

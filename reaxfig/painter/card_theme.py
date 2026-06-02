@@ -42,7 +42,7 @@ class CardTheme:
                     formula=mol.formula,
                 )
             )
-        parts.append('</g>')
+        parts.append("</g>")
         parts.append('<g class="edges">')
         for edge in layout.edges:
             color = spec.theme.palette[edge.color_index % len(spec.theme.palette)]
@@ -57,21 +57,19 @@ class CardTheme:
                     label_anchor=edge.label_anchor,
                 )
             )
-        parts.append('</g>')
+        parts.append("</g>")
         parts.append('<g class="step-marks">')
         for step in layout.steps:
             color = spec.theme.palette[step.color_index % len(spec.theme.palette)]
             parts.append(make_step_mark(x=step.x, y=step.y, number=step.number, color=color))
-        parts.append('</g>')
-        parts.append('</svg>')
+        parts.append("</g>")
+        parts.append("</svg>")
         return "\n".join(parts)
 
     def render_defs(self) -> str:
         return make_defs([])
 
-    def render_molecule_card(
-        self, node: NodeBox, mol: Molecule, asset_b64: str, color: str
-    ) -> str:
+    def render_molecule_card(self, node: NodeBox, mol: Molecule, asset_b64: str, color: str) -> str:
         return make_molecule_card(
             mol_id=node.mol_id,
             x=node.x,

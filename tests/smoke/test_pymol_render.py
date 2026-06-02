@@ -6,9 +6,7 @@ import pytest
 from reaxfig.cli import main
 
 pymol_available = shutil.which("pymol") is not None
-needs_pymol = pytest.mark.skipif(
-    not pymol_available, reason="PyMOL not installed"
-)
+needs_pymol = pytest.mark.skipif(not pymol_available, reason="PyMOL not installed")
 
 
 @needs_pymol
@@ -23,10 +21,16 @@ def test_render_real_smiles(tmp_path):
 @needs_pymol
 def test_cli_invocation_via_subprocess(tmp_path):
     r = subprocess.run(
-        ["reaxfig", "build",
-         "examples/openclaw_reacnet/HMF_Formaldehyde_Path/spec.yaml",
-         "-o", str(tmp_path)],
-        capture_output=True, text=True, cwd="/home/gakki/workspace",
+        [
+            "reaxfig",
+            "build",
+            "examples/openclaw_reacnet/HMF_Formaldehyde_Path/spec.yaml",
+            "-o",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        cwd="/home/gakki/workspace",
     )
     assert r.returncode == 0
     assert (tmp_path / "pathway.svg").exists()

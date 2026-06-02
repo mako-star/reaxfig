@@ -86,17 +86,11 @@ def convergent_layout(spec: PathwaySpec) -> LayoutResult:
             )
 
     if target in spec.molecules:
-        chain_xs = [
-            n.x + n.width / 2
-            for n in branch_node_by_id.values()
-            if n.mol_id in branches
-        ]
+        chain_xs = [n.x + n.width / 2 for n in branch_node_by_id.values() if n.mol_id in branches]
         if not chain_xs:
             chain_xs = [200.0]
         centre_x = (min(chain_xs) + max(chain_xs)) / 2
-        max_branch_y = max(
-            (n.y + n.height for n in branch_node_by_id.values()), default=0
-        )
+        max_branch_y = max((n.y + n.height for n in branch_node_by_id.values()), default=0)
         ty = max_branch_y + 100
         target_node = NodeBox(
             mol_id=target,
@@ -122,10 +116,7 @@ def convergent_layout(spec: PathwaySpec) -> LayoutResult:
         ey = end_node.y
         c1x, c1y = sx, sy + (ey - sy) * 0.5
         c2x, c2y = ex, ey - (ey - sy) * 0.5
-        d = (
-            f"M{sx:.1f} {sy:.1f} "
-            f"C{c1x:.1f} {c1y:.1f}, {c2x:.1f} {c2y:.1f}, {ex:.1f} {ey:.1f}"
-        )
+        d = f"M{sx:.1f} {sy:.1f} C{c1x:.1f} {c1y:.1f}, {c2x:.1f} {c2y:.1f}, {ex:.1f} {ey:.1f}"
         edges.append(
             EdgePath(
                 from_id=branch_start,

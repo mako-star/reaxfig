@@ -20,23 +20,23 @@ def make_marker(color: str, marker_id: str) -> str:
         f'<marker id="{marker_id}" markerWidth="10" markerHeight="10" '
         f'refX="8" refY="3" orient="auto" markerUnits="strokeWidth">'
         f'<path d="M0,0 L0,6 L9,3 z" fill="{xml_escape(color)}"/>'
-        f'</marker>'
+        f"</marker>"
     )
 
 
 def make_defs(palette: list[str]) -> str:
     parts = [
-        '<defs>',
+        "<defs>",
         '<filter id="card-shadow" x="-10%" y="-10%" width="120%" height="120%">',
         '<feGaussianBlur stdDeviation="1.2"/>',
         '<feOffset dx="0" dy="1" result="offsetblur"/>',
         '<feComponentTransfer><feFuncA type="linear" slope="0.25"/></feComponentTransfer>',
         '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>',
-        '</filter>',
+        "</filter>",
     ]
     for i, color in enumerate(palette):
         parts.append(make_marker(color, f"arrow-main-{i}"))
-    parts.append('</defs>')
+    parts.append("</defs>")
     return "\n".join(parts)
 
 
@@ -76,9 +76,9 @@ def make_molecule_card(
     parts.append(
         f'<text x="{label_x:.1f}" y="{label_y:.1f}" '
         f'text-anchor="middle" font-size="14" fill="#111">'
-        f'{xml_escape(label)}</text>'
+        f"{xml_escape(label)}</text>"
     )
-    parts.append('</g>')
+    parts.append("</g>")
     return "\n".join(parts)
 
 
@@ -109,7 +109,7 @@ def make_edge(
             f'<text x="{lx:.1f}" y="{ly:.1f}" font-size="12" fill="#444" '
             f'text-anchor="middle">{xml_escape(label)}</text>'
         )
-    parts.append('</g>')
+    parts.append("</g>")
     return "\n".join(parts)
 
 
@@ -118,7 +118,7 @@ def make_step_mark(*, x: float, y: float, number: int, color: str) -> str:
         f'<g id="step-{number}">'
         f'<text x="{x:.1f}" y="{y:.1f}" font-size="13" font-weight="bold" '
         f'fill="{xml_escape(color)}">Step {number}</text>'
-        f'</g>'
+        f"</g>"
     )
 
 
@@ -126,5 +126,5 @@ def make_title(title: str, canvas_width: float) -> str:
     return (
         f'<text x="{canvas_width / 2:.1f}" y="34" font-size="20" '
         f'font-weight="bold" text-anchor="middle" fill="#111">'
-        f'{xml_escape(title)}</text>'
+        f"{xml_escape(title)}</text>"
     )

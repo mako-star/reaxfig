@@ -44,9 +44,7 @@ def validate_spec(spec: PathwaySpec) -> None:
     seen: set[str] = set()
     for mol_id in spec.molecules:
         if mol_id in seen:
-            raise SpecError(
-                f"molecules 有重复 id: '{mol_id}'", hint="每个 id 只能出现一次"
-            )
+            raise SpecError(f"molecules 有重复 id: '{mol_id}'", hint="每个 id 只能出现一次")
         seen.add(mol_id)
     for mol_id in spec.molecules:
         if not _MOL_ID_RE.match(mol_id):
@@ -100,9 +98,7 @@ def build_pathway_spec_from_dict(data: dict[str, object]) -> PathwaySpec:
         raise SpecError("spec.title 必填且为非空字符串", hint="加 title: '你的路径名'")
     raw_mols = d.get("molecules", [])
     if not isinstance(raw_mols, list) or not raw_mols:
-        raise SpecError(
-            "spec.molecules 必填且为非空 list", hint="填 [{id: ..., smiles: ...}, ...]"
-        )
+        raise SpecError("spec.molecules 必填且为非空 list", hint="填 [{id: ..., smiles: ...}, ...]")
     molecules: dict[str, Molecule] = {}
     for m in raw_mols:
         if not isinstance(m, dict) or "id" not in m:
@@ -136,9 +132,7 @@ def build_pathway_spec_from_dict(data: dict[str, object]) -> PathwaySpec:
         from_obj = r["from"]
         to_obj = r["to"]
         if not isinstance(from_obj, list) or not isinstance(to_obj, list):
-            raise SpecError(
-                "'from' 和 'to' 必须是 list", hint="填 [A, B] 这种形式"
-            )
+            raise SpecError("'from' 和 'to' 必须是 list", hint="填 [A, B] 这种形式")
         kind_obj = r.get("kind", "main")
         kind: Literal["main", "branch"]
         if isinstance(kind_obj, str) and kind_obj in ("main", "branch"):
@@ -193,9 +187,7 @@ def build_pathway_spec_from_dict(data: dict[str, object]) -> PathwaySpec:
     )
 
 
-def infer_reactions_from_equation(
-    equation: str, known_ids: set[str]
-) -> list[ReactionEdge]:
+def infer_reactions_from_equation(equation: str, known_ids: set[str]) -> list[ReactionEdge]:
     if not equation or not equation.strip():
         raise SpecError("equation 不能为空", hint="填 'A -> B' 或 'A + B -> C'")
     steps = [s.strip() for s in equation.split("->")]
