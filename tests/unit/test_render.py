@@ -33,3 +33,21 @@ def test_render_molecule_creates_parent_dir(tmp_path: Path):
     out = tmp_path / "sub" / "benzene.png"
     render_molecule("C", out, size=100)
     assert out.exists()
+
+
+def test_cached_or_render_uses_asset_path(tmp_path: Path):
+    from reaxfig.render import cached_or_render
+    from reaxfig.schema import Molecule
+    pre = tmp_path / "pre.png"
+    Image.new("RGBA", (1, 1), (0, 0, 0, 255)).save(pre)
+    mol = Molecule(id="X", smiles="C", asset_path=str(pre))
+    out = cached_or_render(mol, tmp_path / "cache", do_render=False)
+    assert out == pre
+
+
+def test_cached_or_render_no_render_missing_asset_raises(tmp_path: Path):
+    from reaxfig.render import cached_or_render
+    from reaxfig.schema import Molecule
+    mol = Molecule(id="X", smiles="C")
+    with pytest.raises(RenderError, match="无可用缓存或 asset_path"):
+        cached_or_render(mol, tmp_path / "cache", do_render=False)

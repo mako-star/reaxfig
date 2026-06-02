@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import shutil
 import subprocess
 from pathlib import Path
@@ -8,6 +9,7 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem import AllChem
 
 from reaxfig.errors import RenderError
+from reaxfig.schema import Molecule
 
 RDLogger.DisableLog("rdApp.*")  # type: ignore[attr-defined]
 
@@ -95,6 +97,34 @@ def render_molecule(
     pml_path.unlink(missing_ok=True)
     sdf_path.unlink(missing_ok=True)
     return out
+
+
+def cached_or_render(
+    mol: Molecule,
+    cache_dir: str | Path,
+    *,
+    do_render: bool = True,
+) -> Path:
+    if mol.asset_path:
+        return Path(mol.asset_path)
+    if not mol.smiles:
+        raise RenderError(
+            f"molecule '{mol.id}' 无 asset_path 也无 smiles",
+            hint="二选一：填 smiles + 装 PyMOL，或填 asset_path 指向预渲染 PNG",  # noqa: RUF001
+        )
+    cache_dir_path = Path(cache_dir)
+    cache_dir_path.mkdir(parents=True, exist_ok=True)
+    cache_key = hashlib.sha1(mol.smiles.encode("utf-8")).hexdigest()[:12]
+    cached = cache_dir_path / f"{cache_key}.png"
+    if cached.exists() and cached.stat().st_size >= 16_000:
+        return cached
+    if not do_render:
+        raise RenderError(
+            f"--no-render 模式下 molecule '{mol.id}' 无可用缓存或 asset_path",
+            hint="去掉 --no-render，或先在外部用 reaxfig render 跑一次预热缓存",  # noqa: RUF001
+        )
+    render_molecule(mol.smiles, cached)
+    return cached
 
 
 def batch_render(
