@@ -1,0 +1,33 @@
+title: "HMF → Formaldehyde Pathway"
+molecules:
+  - id: HMF
+    asset_path: assets/HMF.png
+    formula: C₆H₆O₃
+    role: reactant
+  - id: C3H5O2
+    asset_path: assets/C3H5O2.png
+    formula: C₃H₅O₂
+    role: intermediate
+  - id: CH2O
+    asset_path: assets/CH2O.png
+    formula: CH₂O
+    role: product
+  - id: C3HO
+    asset_path: assets/C3HO.png
+    formula: C₃HO
+    role: side
+  - id: C2H3O
+    asset_path: assets/C2H3O.png
+    formula: C₂H₃O
+    role: side
+reactions:
+  - from: [HMF]
+    to: [C3H5O2]
+    side_products: [C3HO]
+    label: "+ C₃HO"
+  - from: [C3H5O2]
+    to: [CH2O]
+    side_products: [C2H3O]
+    label: "+ C₂H₃O"
+main_chain: [HMF, C3H5O2, CH2O]
+layout: linear
