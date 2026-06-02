@@ -1,0 +1,14 @@
+title: "Acetone formation pathway"
+molecules:
+  - {id: C3H6, asset_path: assets/C3H6.png, formula: C₃H₆, role: reactant}
+  - {id: C3H6O, asset_path: assets/C3H6O.png, formula: C₃H₆O, role: intermediate}
+  - {id: C3H6O2, asset_path: assets/C3H6O2.png, formula: C₃H₆O₂, role: intermediate}
+  - {id: C3H6O3, asset_path: assets/C3H6O3.png, formula: C₃H₆O₃, role: product}
+  - {id: O2, asset_path: assets/O2.png, formula: O₂, role: side}
+  - {id: H2O, asset_path: assets/H2O.png, formula: H₂O, role: side}
+reactions:
+  - {from: [C3H6], to: [C3H6O], side_products: [O2], label: "+ ½O₂"}
+  - {from: [C3H6O], to: [C3H6O2]}
+  - {from: [C3H6O2], to: [C3H6O3], side_products: [H2O], label: "+ H₂O"}
+main_chain: [C3H6, C3H6O, C3H6O2, C3H6O3]
+layout: linear

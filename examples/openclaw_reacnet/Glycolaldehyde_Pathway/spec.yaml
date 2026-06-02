@@ -1,0 +1,12 @@
+title: "Glycolaldehyde formation (convergent)"
+molecules:
+  - {id: CH2O, asset_path: assets/CH2O.png, formula: CH₂O, role: reactant}
+  - {id: CH3OH, asset_path: assets/CH3OH.png, formula: CH₃OH, role: reactant}
+  - {id: HOCH2CH2OH, asset_path: assets/HOCH2CH2OH.png, formula: C₂H₆O₂, role: side}
+  - {id: C2H4O2, asset_path: assets/C2H4O2.png, formula: C₂H₄O₂, role: product}
+  - {id: H2O, asset_path: assets/H2O.png, formula: H₂O, role: side}
+reactions:
+  - {from: [CH2O, CH3OH], to: [HOCH2CH2OH]}
+  - {from: [HOCH2CH2OH], to: [C2H4O2], side_products: [H2O], label: "− H₂O"}
+main_chain: [CH2O, HOCH2CH2OH, C2H4O2]
+layout: convergent

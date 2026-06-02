@@ -1,0 +1,15 @@
+title: "HMF → Formaldehyde (linear chain)"
+molecules:
+  - {id: HMF, asset_path: assets/HMF.png, formula: C₆H₆O₃, role: reactant}
+  - {id: HMFH, asset_path: assets/HMFH.png, formula: C₆H₇O₃, role: intermediate}
+  - {id: C4H4O2, asset_path: assets/C4H4O2.png, formula: C₄H₄O₂, role: intermediate}
+  - {id: C3H5O2, asset_path: assets/C3H5O2.png, formula: C₃H₅O₂, role: intermediate}
+  - {id: CH2O, asset_path: assets/CH2O.png, formula: CH₂O, role: product}
+  - {id: H2, asset_path: assets/H2.png, formula: H₂, role: side}
+reactions:
+  - {from: [HMF], to: [HMFH], side_products: [H2], label: "+ H₂"}
+  - {from: [HMFH], to: [C4H4O2]}
+  - {from: [C4H4O2], to: [C3H5O2]}
+  - {from: [C3H5O2], to: [CH2O]}
+main_chain: [HMF, HMFH, C4H4O2, C3H5O2, CH2O]
+layout: linear

@@ -7,6 +7,9 @@ from reaxfig.cli import main
 
 EXAMPLES = [
     "examples/openclaw_reacnet/HMF_Formaldehyde_Path/spec.yaml",
+    "examples/openclaw_reacnet/HMF_to_Formaldehyde/spec.yaml",
+    "examples/openclaw_reacnet/Acetone_Pathway/spec.yaml",
+    "examples/openclaw_reacnet/Glycolaldehyde_Pathway/spec.yaml",
 ]
 
 
