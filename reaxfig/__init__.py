@@ -8,6 +8,7 @@ from reaxfig.errors import (
     RenderError,
     SpecError,
 )
+from reaxfig.render import batch_render, cached_or_render, render_molecule
 from reaxfig.schema import (
     Canvas,
     Molecule,
@@ -32,6 +33,9 @@ __all__ = [
     "SpecError",
     "Theme",
     "__version__",
+    "batch_render",
+    "cached_or_render",
     "load_spec",
+    "render_molecule",
     "validate_spec",
 ]
