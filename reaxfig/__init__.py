@@ -9,6 +9,7 @@ from reaxfig.errors import (
     SpecError,
 )
 from reaxfig.layout import compute_layout
+from reaxfig.painter import render_svg
 from reaxfig.render import batch_render, cached_or_render, render_molecule
 from reaxfig.schema import (
     Canvas,
@@ -39,5 +40,6 @@ __all__ = [
     "compute_layout",
     "load_spec",
     "render_molecule",
+    "render_svg",
     "validate_spec",
 ]
