@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reaxfig"
+version = "0.1.0+merge.dev0"
+description = "Generate publication-ready reaction pathway SVG figures from SMILES + equations"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "mako-star"}]
+keywords = ["chemistry", "reaction", "pathway", "svg", "rdkit", "pymol"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+dependencies = [
+    "Pillow>=10.0",
+    "PyYAML>=6.0",
+    "rdkit>=2024.3.1",
+]
+
+[project.optional-dependencies]
+pymol = [
+    # PyMOL is typically installed via conda, not pip; this is a marker only.
+    # The runtime checks for the `pymol` binary in PATH (shutil.which).
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "syrupy>=4.6",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "pre-commit>=3.5",
+    "tox>=4.0",
+]
+
+[project.scripts]
+reaxfig = "reaxfig.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mako-star/reaxfig"
+Issues = "https://github.com/mako-star/reaxfig/issues"
+Changelog = "https://github.com/mako-star/reaxfig/blob/main/docs/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["reaxfig*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "smoke: requires PyMOL binary in PATH",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "A", "C4", "PT", "RUF"]
+ignore = ["E501"]  # line-length handled by formatter
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+
+[tool.coverage.run]
+source = ["reaxfig"]
+omit = ["tests/*", "scripts/*"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
