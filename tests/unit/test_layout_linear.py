@@ -71,3 +71,10 @@ def test_linear_canvas_used_contains_all_nodes():
     max_y = max(n.y + n.height for n in res.nodes)
     assert used_w >= max_x
     assert used_h >= max_y
+
+
+def test_compute_layout_dispatches_to_linear():
+    from reaxfig.layout import compute_layout
+    spec = _spec(["A", "B", "C"])
+    res = compute_layout(spec)
+    assert len(res.nodes) == 3
