@@ -60,3 +60,21 @@ class Theme:
             "#087b78", "#6652a1", "#9b6616", "#c4554a", "#4d8f8a", "#7a678f",
         ]
     )
+
+
+@dataclass(frozen=True)
+class PathwaySpec:
+    title: str
+    molecules: dict[str, Molecule]
+    reactions: list[ReactionEdge]
+    main_chain: list[str] = field(default_factory=list)
+    layout: LayoutMode | None = None
+    equation: str | None = None
+    canvas: Canvas = field(default_factory=Canvas)
+    theme: Theme = field(default_factory=Theme)
+    note: str | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict[str, object]) -> PathwaySpec:
+        from reaxfig.spec_loader import build_pathway_spec_from_dict
+        return build_pathway_spec_from_dict(data)

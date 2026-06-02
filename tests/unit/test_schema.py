@@ -1,6 +1,6 @@
 import pytest
 
-from reaxfig.schema import Canvas, Molecule, ReactionEdge, Theme
+from reaxfig.schema import Canvas, Molecule, PathwaySpec, ReactionEdge, Theme
 
 
 def test_molecule_minimal_id_only():
@@ -95,3 +95,42 @@ def test_theme_defaults():
 def test_theme_custom_palette():
     t = Theme(palette=["#000000", "#ffffff"])
     assert t.palette == ["#000000", "#ffffff"]
+
+
+def _mol(id_):
+    return Molecule(id=id_, smiles="C")
+
+
+def test_pathway_spec_minimal():
+    s = PathwaySpec(
+        title="t",
+        molecules={"A": _mol("A"), "B": _mol("B")},
+        reactions=[ReactionEdge(sources=["A"], targets=["B"])],
+    )
+    assert s.title == "t"
+    assert len(s.molecules) == 2
+    assert len(s.reactions) == 1
+    assert s.layout is None
+    assert s.equation is None
+    assert s.main_chain == []
+
+
+def test_pathway_spec_explicit_layout():
+    s = PathwaySpec(
+        title="t",
+        molecules={"A": _mol("A")},
+        reactions=[ReactionEdge(sources=["A"], targets=["A"])],
+        layout="linear",
+    )
+    assert s.layout == "linear"
+
+
+def test_pathway_spec_is_frozen():
+    s = PathwaySpec(
+        title="t",
+        molecules={"A": _mol("A")},
+        reactions=[ReactionEdge(sources=["A"], targets=["A"])],
+    )
+    with pytest.raises(Exception) as exc_info:  # noqa: PT011
+        s.title = "x"  # type: ignore[misc]
+    assert "frozen" in str(exc_info.value).lower() or "cannot assign" in str(exc_info.value).lower()
