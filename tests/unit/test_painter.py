@@ -1,4 +1,6 @@
 # tests/unit/test_painter.py
+from reaxfig.layout import compute_layout
+from reaxfig.painter import render_svg
 from reaxfig.painter.svg_builder import (
     embed_png_b64,
     make_defs,
@@ -6,6 +8,7 @@ from reaxfig.painter.svg_builder import (
     make_molecule_card,
     make_title,
 )
+from reaxfig.schema import Molecule, PathwaySpec, ReactionEdge, Theme
 
 
 def test_embed_png_b64_returns_data_uri(tmp_png):
@@ -53,3 +56,46 @@ def test_make_title_centred():
     t = make_title("My Pathway", 1456)
     assert "My Pathway" in t
     assert 'text-anchor="middle"' in t
+
+
+def test_render_svg_minimal(tmp_png):
+    spec = PathwaySpec(
+        title="t",
+        molecules={"A": Molecule(id="A", smiles="C", formula="A")},
+        reactions=[ReactionEdge(sources=["A"], targets=["A"])],
+        main_chain=["A"],
+    )
+    layout = compute_layout(spec)
+    svg = render_svg(spec, layout, {"A": embed_png_b64(tmp_png)})
+    assert svg.startswith("<svg")
+    assert "</svg>" in svg
+    assert 'id="mol-A"' in svg
+    assert "data:image/png;base64," in svg
+
+
+def test_render_svg_uses_palette_color():
+    spec = PathwaySpec(
+        title="t",
+        molecules={"A": Molecule(id="A", smiles="C")},
+        reactions=[ReactionEdge(sources=["A"], targets=["A"])],
+        main_chain=["A"],
+        theme=Theme(palette=["#abcdef"]),
+    )
+    layout = compute_layout(spec)
+    svg = render_svg(spec, layout, {"A": "data:image/png;base64,XXX"})
+    assert "#abcdef" in svg
+
+
+def test_render_svg_no_title_when_disabled():
+    from reaxfig.schema import Canvas
+
+    spec = PathwaySpec(
+        title="t",
+        molecules={"A": Molecule(id="A", smiles="C")},
+        reactions=[ReactionEdge(sources=["A"], targets=["A"])],
+        main_chain=["A"],
+        canvas=Canvas(show_title=False),
+    )
+    layout = compute_layout(spec)
+    svg = render_svg(spec, layout, {"A": "data:image/png;base64,XXX"})
+    assert 'y="34"' not in svg
